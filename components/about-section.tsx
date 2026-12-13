@@ -178,7 +178,7 @@ export function AboutSection() {
           <div className="lg:col-span-7">
             <div className="p-8 bg-white rounded-3xl border border-neutral-200/80 shadow-sm">
               <h3 className="text-xl font-extrabold text-neutral-900 tracking-tight mb-6">
-                Technical Arsenal &amp; Capabilities
+                Technical Skills &amp; Capabilities
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
