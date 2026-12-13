@@ -159,7 +159,7 @@ export function AboutSection() {
             <div className="grid grid-cols-3 gap-4">
               <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 text-center">
                 <span className="block text-2xl font-black text-[#E31B23]">3+</span>
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase">Years Coding</span>
+                <span className="text-[11px] font-semibold text-neutral-500 uppercase">Years Building</span>
               </div>
               <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 text-center">
                 <span className="block text-2xl font-black text-neutral-900">
