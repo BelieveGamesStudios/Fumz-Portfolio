@@ -41,6 +41,7 @@ export async function addProject(projectData: {
   video_url?: string
   download_url?: string
   screenshots?: Array<{ url: string; caption?: string }>
+  status?: 'draft' | 'published'
 }) {
   const supabase = await createClient()
   const user = await getAdminUser()
@@ -59,6 +60,7 @@ export async function addProject(projectData: {
         video_url: projectData.video_url || null,
         download_url: projectData.download_url || null,
         screenshots: projectData.screenshots || [],
+        status: projectData.status || 'published',
       },
     ])
     .select()
@@ -79,6 +81,7 @@ export async function updateProject(
     video_url?: string
     download_url?: string
     screenshots?: Array<{ url: string; caption?: string }>
+    status?: 'draft' | 'published'
   }
 ) {
   const supabase = await createClient()
@@ -98,6 +101,28 @@ export async function updateProject(
       video_url: projectData.video_url || null,
       download_url: projectData.download_url || null,
       screenshots: projectData.screenshots || [],
+      status: projectData.status || 'published',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', projectId)
+    .eq('user_id', user.id)
+    .select()
+
+  if (error) throw error
+  return data[0]
+}
+
+export async function updateProjectStatus(
+  projectId: string,
+  status: 'draft' | 'published'
+) {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { data, error } = await supabase
+    .from('projects')
+    .update({
+      status,
       updated_at: new Date().toISOString(),
     })
     .eq('id', projectId)

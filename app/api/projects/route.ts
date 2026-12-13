@@ -14,8 +14,13 @@ export async function GET() {
     return Response.json([], { status: 500 })
   }
 
+  // Filter out draft projects from public responses (defaults to published if status is unset)
+  const publishedProjects = (data || []).filter(
+    (project: any) => (project.status ?? 'published') === 'published'
+  )
+
   // Transform database format to frontend format
-  const projects = data.map((project: any) => ({
+  const projects = publishedProjects.map((project: any) => ({
     id: project.id,
     title: project.title,
     description: project.description || '',

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { getProjects, addProject, updateProject, deleteProject } from '@/app/actions/admin'
+import { getProjects, addProject, updateProject, deleteProject, updateProjectStatus } from '@/app/actions/admin'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/use-toast'
 import { RichTextEditor } from './rich-text-editor'
-import { Trash2, Edit2, Plus, X, Film, Download } from 'lucide-react'
+import { Trash2, Edit2, Plus, X, Film, Download, Eye, EyeOff } from 'lucide-react'
 import { FileUploadOrUrl } from '@/components/ui/file-upload-or-url'
 
 interface Project {
@@ -22,6 +22,7 @@ interface Project {
   video_url?: string
   download_url?: string
   screenshots?: Array<{ url: string; caption?: string }>
+  status?: 'draft' | 'published'
 }
 
 export function ProjectsManager() {
@@ -43,6 +44,7 @@ export function ProjectsManager() {
     video_url: '',
     download_url: '',
     screenshots: [] as Array<{ url: string; caption?: string }>,
+    status: 'published' as 'draft' | 'published',
   })
 
   const DEFAULT_CATEGORIES = [
@@ -178,6 +180,7 @@ export function ProjectsManager() {
         video_url: '',
         download_url: '',
         screenshots: [],
+        status: 'published',
       })
       setEditingId(null)
       setIsCreatingCategory(false)
@@ -209,6 +212,26 @@ export function ProjectsManager() {
     }
   }
 
+  async function handleToggleStatus(project: Project) {
+    const currentStatus = project.status || 'published'
+    const nextStatus = currentStatus === 'published' ? 'draft' : 'published'
+    try {
+      await updateProjectStatus(project.id, nextStatus)
+      toast({
+        title: 'Visibility Updated',
+        description: `"${project.title}" is now ${nextStatus === 'published' ? 'Published' : 'Draft'}.`,
+      })
+      await loadProjects()
+    } catch (error) {
+      console.error('Status toggle error:', error)
+      toast({
+        title: 'Error',
+        description: 'Failed to update project status. Make sure the status migration has been run.',
+        variant: 'destructive',
+      })
+    }
+  }
+
   function handleEdit(project: Project) {
     setFormData({
       title: project.title,
@@ -220,6 +243,7 @@ export function ProjectsManager() {
       video_url: project.video_url || '',
       download_url: project.download_url || '',
       screenshots: project.screenshots || [],
+      status: project.status || 'published',
     })
     setEditingId(project.id)
     setIsOpen(true)
@@ -236,6 +260,7 @@ export function ProjectsManager() {
       video_url: '',
       download_url: '',
       screenshots: [],
+      status: 'published',
     })
     setEditingId(null)
     setIsOpen(true)
@@ -335,6 +360,44 @@ export function ProjectsManager() {
                     </p>
                   </div>
                 )}
+              </div>
+            </div>
+
+            {/* Publish State Selector */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-neutral-50 border border-neutral-200/80">
+              <div>
+                <Label className="text-sm font-semibold text-neutral-900">Visibility Status</Label>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  {formData.status === 'published'
+                    ? 'Visible on your public portfolio and counted in live stats.'
+                    : 'Hidden from your public portfolio and excluded from live stats.'}
+                </p>
+              </div>
+              <div className="inline-flex rounded-lg bg-neutral-200/70 p-1 shrink-0 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, status: 'published' })}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                    formData.status === 'published'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Published
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData({ ...formData, status: 'draft' })}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                    formData.status === 'draft'
+                      ? 'bg-amber-500 text-white shadow-xs'
+                      : 'text-neutral-600 hover:text-neutral-900'
+                  }`}
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  Draft
+                </button>
               </div>
             </div>
 
@@ -476,11 +539,25 @@ export function ProjectsManager() {
       </Dialog>
 
       <div className="grid gap-4">
-        {projects.map((project) => (
-          <Card key={project.id} className="p-4 sm:p-5 border border-neutral-200/90 shadow-xs hover:border-neutral-300 transition-all bg-white">
+        {projects.map((project) => {
+          const isPublished = (project.status || 'published') === 'published'
+          return (
+          <Card key={project.id} className={`p-4 sm:p-5 border shadow-xs hover:border-neutral-300 transition-all bg-white ${isPublished ? 'border-neutral-200/90' : 'border-amber-200/90 bg-amber-50/20'}`}>
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-base sm:text-lg text-neutral-900 break-words">{project.title}</h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-bold text-base sm:text-lg text-neutral-900 break-words">{project.title}</h3>
+                  <span
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+                      isPublished
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-amber-50 text-amber-700 border-amber-200'
+                    }`}
+                  >
+                    {isPublished ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                    {isPublished ? 'Published' : 'Draft'}
+                  </span>
+                </div>
                 <p className="text-xs sm:text-sm text-neutral-600 mt-1 line-clamp-2 break-words leading-relaxed">
                   {project.description.replace(/<[^>]*>/g, '')}
                 </p>
@@ -512,7 +589,21 @@ export function ProjectsManager() {
                   )}
                 </div>
               </div>
-              <div className="flex gap-2 w-full sm:w-auto sm:flex-shrink-0">
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleToggleStatus(project)}
+                  title={isPublished ? 'Set to Draft (hide from portfolio)' : 'Publish (show on portfolio)'}
+                  className={`gap-1.5 flex-1 sm:flex-initial text-xs sm:text-sm font-medium ${
+                    isPublished
+                      ? 'border-amber-300 text-amber-800 hover:bg-amber-50'
+                      : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                  }`}
+                >
+                  {isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  {isPublished ? 'Draft' : 'Publish'}
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -534,7 +625,8 @@ export function ProjectsManager() {
               </div>
             </div>
           </Card>
-        ))}
+          )
+        })}
       </div>
 
       {projects.length === 0 && !loading && (

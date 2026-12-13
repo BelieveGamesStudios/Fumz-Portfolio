@@ -58,15 +58,23 @@ const DEFAULT_SKILLS: SkillCategory[] = [
 export function AboutSection() {
   const [skillsData, setSkillsData] = useState<SkillCategory[]>(DEFAULT_SKILLS)
   const [aboutContent, setAboutContent] = useState<{ title: string; content: string; image_url?: string } | null>(null)
+  const [projectCount, setProjectCount] = useState<number | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [about, skills] = await Promise.all([
+        const [about, skills, projectsRes] = await Promise.all([
           getPublicAboutSection().catch(() => null),
           getPublicSkills().catch(() => []),
+          fetch("/api/projects")
+            .then((res) => (res.ok ? res.json() : []))
+            .catch(() => []),
         ])
+
+        if (Array.isArray(projectsRes)) {
+          setProjectCount(projectsRes.length)
+        }
 
         if (about) {
           setAboutContent({
@@ -164,16 +172,18 @@ export function AboutSection() {
             {/* Quick Stat Pill */}
             <div className="grid grid-cols-3 gap-4">
               <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 text-center">
-                <span className="block text-2xl font-black text-[#E31B23]">5+</span>
+                <span className="block text-2xl font-black text-[#E31B23]">3+</span>
                 <span className="text-[11px] font-semibold text-neutral-500 uppercase">Years Coding</span>
               </div>
               <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 text-center">
-                <span className="block text-2xl font-black text-neutral-900">12+</span>
+                <span className="block text-2xl font-black text-neutral-900">
+                  {projectCount !== null ? projectCount : "—"}
+                </span>
                 <span className="text-[11px] font-semibold text-neutral-500 uppercase">Projects Shipped</span>
               </div>
               <div className="p-4 bg-white rounded-2xl border border-neutral-200/80 text-center">
-                <span className="block text-2xl font-black text-neutral-900">99%</span>
-                <span className="text-[11px] font-semibold text-neutral-500 uppercase">Client Satisfaction</span>
+                <span className="block text-2xl font-black text-neutral-900">2</span>
+                <span className="text-[11px] font-semibold text-neutral-500 uppercase">Hackathons Won</span>
               </div>
             </div>
           </div>
