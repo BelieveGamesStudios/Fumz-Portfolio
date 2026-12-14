@@ -427,8 +427,8 @@ export function ProjectsManager() {
                   type="button"
                   onClick={() => setFormData({ ...formData, status: 'published' })}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${formData.status === 'published'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-neutral-600 hover:text-neutral-900'
                     }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -438,8 +438,8 @@ export function ProjectsManager() {
                   type="button"
                   onClick={() => setFormData({ ...formData, status: 'draft' })}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${formData.status === 'draft'
-                      ? 'bg-amber-500 text-white shadow-xs'
-                      : 'text-neutral-600 hover:text-neutral-900'
+                    ? 'bg-amber-500 text-white shadow-xs'
+                    : 'text-neutral-600 hover:text-neutral-900'
                     }`}
                 >
                   <EyeOff className="w-3.5 h-3.5" />
@@ -576,11 +576,26 @@ export function ProjectsManager() {
                     label="Screenshot"
                     value={screenshotInput}
                     onChange={(url) => setScreenshotInput(url)}
+                    multiple
+                    onMultipleChange={(urls) => {
+                      const caption = screenshotCaption.trim() || undefined
+                      const newScreenshots = urls.map((url) => ({ url, caption }))
+                      setFormData((current) => ({
+                        ...current,
+                        screenshots: [...current.screenshots, ...newScreenshots],
+                      }))
+                      setScreenshotInput('')
+                      setScreenshotCaption('')
+                      toast({
+                        title: 'Screenshots Added',
+                        description: `Uploaded ${urls.length} screenshot${urls.length > 1 ? 's' : ''}.`,
+                      })
+                    }}
                     folder="projects"
                     accept="image/*"
                     maxSizeMB={25}
                     placeholder="https://example.com/screenshot.jpg"
-                    description="Upload screenshot to Cloudflare R2 or paste URL"
+                    description="Drag & drop or select one or multiple screenshots to upload to R2, or paste a URL"
                   />
                 </div>
 
@@ -609,12 +624,28 @@ export function ProjectsManager() {
                 <div className="space-y-2">
                   <p className="text-sm font-medium">Added Screenshots ({formData.screenshots.length})</p>
                   {formData.screenshots.map((screenshot, index) => (
-                    <div key={index} className="flex items-start gap-2 p-2 bg-background rounded border border-input">
-                      <div className="flex-1 min-w-0">
+                    <div key={index} className="flex items-center gap-3 p-2.5 bg-background rounded-lg border border-input">
+                      <img
+                        src={screenshot.url}
+                        alt={screenshot.caption || `Screenshot ${index + 1}`}
+                        className="w-12 h-12 rounded object-cover border border-neutral-200 shrink-0 bg-neutral-100"
+                      />
+                      <div className="flex-1 min-w-0 space-y-1">
                         <p className="text-xs truncate text-muted-foreground">{screenshot.url}</p>
-                        {screenshot.caption && (
-                          <p className="text-xs text-primary font-medium">{screenshot.caption}</p>
-                        )}
+                        <Input
+                          value={screenshot.caption || ''}
+                          onChange={(e) => {
+                            const updatedCaption = e.target.value
+                            setFormData((current) => ({
+                              ...current,
+                              screenshots: current.screenshots.map((s, i) =>
+                                i === index ? { ...s, caption: updatedCaption || undefined } : s
+                              ),
+                            }))
+                          }}
+                          placeholder="Add caption (optional)..."
+                          className="h-7 text-xs"
+                        />
                       </div>
                       <Button
                         type="button"
@@ -641,103 +672,103 @@ export function ProjectsManager() {
             </div>
           </div>
         </DialogContent>
-      </Dialog>
+          </Dialog>
 
-      <div className="grid gap-4">
-        {projects.map((project) => {
-          const isPublished = (project.status || 'published') === 'published'
-          return (
-            <Card key={project.id} className={`p-4 sm:p-5 border shadow-xs hover:border-neutral-300 transition-all bg-white ${isPublished ? 'border-neutral-200/90' : 'border-amber-200/90 bg-amber-50/20'}`}>
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-bold text-base sm:text-lg text-neutral-900 break-words">{project.title}</h3>
-                    <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${isPublished
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
-                        }`}
-                    >
-                      {isPublished ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
-                      {isPublished ? 'Published' : 'Draft'}
-                    </span>
+          <div className="grid gap-4">
+            {projects.map((project) => {
+              const isPublished = (project.status || 'published') === 'published'
+              return (
+                <Card key={project.id} className={`p-4 sm:p-5 border shadow-xs hover:border-neutral-300 transition-all bg-white ${isPublished ? 'border-neutral-200/90' : 'border-amber-200/90 bg-amber-50/20'}`}>
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-bold text-base sm:text-lg text-neutral-900 break-words">{project.title}</h3>
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${isPublished
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}
+                        >
+                          {isPublished ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                          {isPublished ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-neutral-600 mt-1 line-clamp-2 break-words leading-relaxed">
+                        {project.description.replace(/<[^>]*>/g, '')}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3">
+                        <span className="text-[11px] sm:text-xs bg-neutral-100 text-neutral-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-neutral-200/80">
+                          {availableCategories.find((c) => c.value.toLowerCase() === project.category?.toLowerCase())?.label || project.category}
+                        </span>
+                        {project.platform && (
+                          <span className="text-[11px] sm:text-xs bg-neutral-100 text-neutral-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-neutral-200/80">
+                            {project.platform}
+                          </span>
+                        )}
+                        {(project.tags || []).map((tag) => (
+                          <span key={tag} className="text-[11px] sm:text-xs bg-red-50 text-red-700 px-2 py-1 rounded break-words">{tag}</span>
+                        ))}
+                        {project.video_url && (
+                          <span className="text-[11px] sm:text-xs bg-red-50 text-red-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-red-200/80 flex items-center gap-1">
+                            <Film className="w-3 h-3 text-red-600" />
+                            Video
+                          </span>
+                        )}
+                        {(project.action_type === 'website' ? project.website_url : project.download_url) && (
+                          <span className="text-[11px] sm:text-xs bg-emerald-50 text-emerald-800 font-medium px-2 py-0.5 sm:py-1 rounded border border-emerald-200/80 flex items-center gap-1">
+                            {project.action_type === 'website' ? <ExternalLink className="w-3 h-3" /> : <Download className="w-3 h-3" />}
+                            {project.action_type === 'website' ? 'Website' : 'Download'}
+                          </span>
+                        )}
+                        {project.screenshots && project.screenshots.length > 0 && (
+                          <span className="text-[11px] sm:text-xs bg-blue-50 text-blue-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-blue-200/80">
+                            {project.screenshots.length} screenshots
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleToggleStatus(project)}
+                        title={isPublished ? 'Set to Draft (hide from portfolio)' : 'Publish (show on portfolio)'}
+                        className={`gap-1.5 flex-1 sm:flex-initial text-xs sm:text-sm font-medium ${isPublished
+                          ? 'border-amber-300 text-amber-800 hover:bg-amber-50'
+                          : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                          }`}
+                      >
+                        {isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                        {isPublished ? 'Draft' : 'Publish'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleEdit(project)}
+                        className="gap-1.5 sm:gap-2 flex-1 sm:flex-initial text-xs sm:text-sm font-medium border-neutral-300 text-neutral-800 hover:bg-neutral-100"
+                      >
+                        <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-700" />
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => handleDelete(project.id)}
+                        className="gap-1.5 sm:gap-2 flex-1 sm:flex-initial text-xs sm:text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-xs"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
+                        Delete
+                      </Button>
+                    </div>
                   </div>
-                  <p className="text-xs sm:text-sm text-neutral-600 mt-1 line-clamp-2 break-words leading-relaxed">
-                    {project.description.replace(/<[^>]*>/g, '')}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3">
-                    <span className="text-[11px] sm:text-xs bg-neutral-100 text-neutral-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-neutral-200/80">
-                      {availableCategories.find((c) => c.value.toLowerCase() === project.category?.toLowerCase())?.label || project.category}
-                    </span>
-                    {project.platform && (
-                      <span className="text-[11px] sm:text-xs bg-neutral-100 text-neutral-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-neutral-200/80">
-                        {project.platform}
-                      </span>
-                    )}
-                    {(project.tags || []).map((tag) => (
-                      <span key={tag} className="text-[11px] sm:text-xs bg-red-50 text-red-700 px-2 py-1 rounded break-words">{tag}</span>
-                    ))}
-                    {project.video_url && (
-                      <span className="text-[11px] sm:text-xs bg-red-50 text-red-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-red-200/80 flex items-center gap-1">
-                        <Film className="w-3 h-3 text-red-600" />
-                        Video
-                      </span>
-                    )}
-                    {(project.action_type === 'website' ? project.website_url : project.download_url) && (
-                      <span className="text-[11px] sm:text-xs bg-emerald-50 text-emerald-800 font-medium px-2 py-0.5 sm:py-1 rounded border border-emerald-200/80 flex items-center gap-1">
-                        {project.action_type === 'website' ? <ExternalLink className="w-3 h-3" /> : <Download className="w-3 h-3" />}
-                        {project.action_type === 'website' ? 'Website' : 'Download'}
-                      </span>
-                    )}
-                    {project.screenshots && project.screenshots.length > 0 && (
-                      <span className="text-[11px] sm:text-xs bg-blue-50 text-blue-700 font-medium px-2 py-0.5 sm:py-1 rounded border border-blue-200/80">
-                        {project.screenshots.length} screenshots
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2 w-full sm:w-auto sm:flex-shrink-0">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleToggleStatus(project)}
-                    title={isPublished ? 'Set to Draft (hide from portfolio)' : 'Publish (show on portfolio)'}
-                    className={`gap-1.5 flex-1 sm:flex-initial text-xs sm:text-sm font-medium ${isPublished
-                        ? 'border-amber-300 text-amber-800 hover:bg-amber-50'
-                        : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
-                      }`}
-                  >
-                    {isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    {isPublished ? 'Draft' : 'Publish'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleEdit(project)}
-                    className="gap-1.5 sm:gap-2 flex-1 sm:flex-initial text-xs sm:text-sm font-medium border-neutral-300 text-neutral-800 hover:bg-neutral-100"
-                  >
-                    <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-neutral-700" />
-                    Edit
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => handleDelete(project.id)}
-                    className="gap-1.5 sm:gap-2 flex-1 sm:flex-initial text-xs sm:text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-xs"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-                    Delete
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          )
-        })}
-      </div>
+                </Card>
+              )
+            })}
+          </div>
 
-      {projects.length === 0 && !loading && (
-        <Card className="p-8 text-center text-muted-foreground">No projects yet. Create your first one!</Card>
-      )}
-    </div>
-  )
+          {projects.length === 0 && !loading && (
+            <Card className="p-8 text-center text-muted-foreground">No projects yet. Create your first one!</Card>
+          )}
+        </div>
+        )
 }
