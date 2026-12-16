@@ -6,6 +6,7 @@ import { Home } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ProjectsManager } from './projects-manager'
+import { CreativeWorksManager } from './creative-works-manager'
 import { AboutEditor } from './about-editor'
 import { ContactSubmissions } from './contact-submissions'
 import { SkillsEditor } from './skills-editor'
@@ -33,12 +34,18 @@ export function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="projects" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 h-auto gap-1.5 p-1.5 bg-neutral-100 border border-neutral-200/90 rounded-xl shadow-xs">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 h-auto gap-1.5 p-1.5 bg-neutral-100 border border-neutral-200/90 rounded-xl shadow-xs">
             <TabsTrigger
               value="projects"
               className="text-neutral-700 hover:text-neutral-900 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm font-semibold text-xs sm:text-sm px-2 py-2.5 h-10 w-full cursor-pointer rounded-lg transition-all"
             >
               Projects
+            </TabsTrigger>
+            <TabsTrigger
+              value="creative"
+              className="text-neutral-700 hover:text-neutral-900 data-[state=active]:bg-white data-[state=active]:text-neutral-900 data-[state=active]:shadow-sm font-semibold text-xs sm:text-sm px-2 py-2.5 h-10 w-full cursor-pointer rounded-lg transition-all"
+            >
+              Creative
             </TabsTrigger>
             <TabsTrigger
               value="experiences"
@@ -80,6 +87,10 @@ export function AdminDashboard() {
 
           <TabsContent value="projects" className="space-y-4">
             <ProjectsManager />
+          </TabsContent>
+
+          <TabsContent value="creative" className="space-y-4">
+            <CreativeWorksManager />
           </TabsContent>
 
           <TabsContent value="experiences" className="space-y-4">

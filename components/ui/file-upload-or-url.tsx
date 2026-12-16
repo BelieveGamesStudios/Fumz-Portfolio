@@ -11,7 +11,7 @@ export interface FileUploadOrUrlProps {
   onChange: (url: string) => void
   multiple?: boolean
   onMultipleChange?: (urls: string[]) => void
-  folder?: 'builds' | 'certifications' | 'projects' | 'uploads'
+  folder?: 'builds' | 'certifications' | 'projects' | 'creative' | 'uploads'
   accept?: string
   maxSizeMB?: number
   label?: string

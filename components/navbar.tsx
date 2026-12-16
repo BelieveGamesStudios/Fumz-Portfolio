@@ -69,6 +69,7 @@ export function Navbar() {
 
   const navItems = [
     { label: "Projects", href: "#projects" },
+    { label: "Creative", href: "#creative-works" },
     { label: "About", href: "#about" },
     { label: "Collaboration", href: "#contact" },
   ]

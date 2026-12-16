@@ -557,3 +557,113 @@ export async function updateSocialLinks(links: Record<string, string>) {
 
   return true
 }
+
+// Creative Works actions
+export interface CreativeWorkInput {
+  title: string
+  description?: string
+  work_type: 'motion_graphics' | 'video'
+  media_source: 'stream' | 'upload'
+  video_url: string
+  thumbnail_url?: string
+  tags?: string[]
+  status?: 'draft' | 'published'
+}
+
+export async function getCreativeWorks() {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { data, error } = await supabase
+    .from('creative_works')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data || []
+}
+
+export async function addCreativeWork(workData: CreativeWorkInput) {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { data, error } = await supabase
+    .from('creative_works')
+    .insert([
+      {
+        user_id: user.id,
+        title: workData.title.trim(),
+        description: workData.description?.trim() || null,
+        work_type: workData.work_type,
+        media_source: workData.media_source,
+        video_url: workData.video_url.trim(),
+        thumbnail_url: workData.thumbnail_url?.trim() || null,
+        tags: workData.tags || [],
+        status: workData.status || 'published',
+      },
+    ])
+    .select()
+
+  if (error) throw error
+  return data[0]
+}
+
+export async function updateCreativeWork(workId: string, workData: CreativeWorkInput) {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { data, error } = await supabase
+    .from('creative_works')
+    .update({
+      title: workData.title.trim(),
+      description: workData.description?.trim() || null,
+      work_type: workData.work_type,
+      media_source: workData.media_source,
+      video_url: workData.video_url.trim(),
+      thumbnail_url: workData.thumbnail_url?.trim() || null,
+      tags: workData.tags || [],
+      status: workData.status || 'published',
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', workId)
+    .eq('user_id', user.id)
+    .select()
+
+  if (error) throw error
+  return data[0]
+}
+
+export async function updateCreativeWorkStatus(
+  workId: string,
+  status: 'draft' | 'published'
+) {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { data, error } = await supabase
+    .from('creative_works')
+    .update({
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', workId)
+    .eq('user_id', user.id)
+    .select()
+
+  if (error) throw error
+  return data[0]
+}
+
+export async function deleteCreativeWork(workId: string) {
+  const supabase = await createClient()
+  const user = await getAdminUser()
+
+  const { error } = await supabase
+    .from('creative_works')
+    .delete()
+    .eq('id', workId)
+    .eq('user_id', user.id)
+
+  if (error) throw error
+}

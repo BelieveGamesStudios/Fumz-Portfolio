@@ -10,12 +10,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing fileName' }, { status: 400 })
     }
 
-    const allowedFolders = ['builds', 'certifications', 'projects', 'uploads']
+    const allowedFolders = ['builds', 'certifications', 'projects', 'creative', 'uploads']
     const targetFolder = allowedFolders.includes(folder) ? folder : 'uploads'
 
-    // Max file size limits: 1GB for builds, 25MB for other assets
+    // Max file size limits: 1GB for builds and creative videos, 25MB for other assets
     const maxSizeBytes =
-      targetFolder === 'builds'
+      targetFolder === 'builds' || targetFolder === 'creative'
         ? 1024 * 1024 * 1024 // 1 GB
         : 25 * 1024 * 1024 // 25 MB
 
